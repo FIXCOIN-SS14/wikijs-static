@@ -12,7 +12,7 @@ export default {
           prepend-inner-icon="mdi-magnify"
           placeholder="Search..."
           class="wiki-search-field"
-          @click="$emit('search')"
+          @click.native="$emit('search')"
           @focus="$emit('search')"
         />
       </div>

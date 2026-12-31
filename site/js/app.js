@@ -1,6 +1,7 @@
 import { parseRoute, hrefFor, normalizeBase } from '../../lib/paths.js'
 import NavHeader from './components/nav-header.js'
 import NavSidebar from './components/nav-sidebar.js'
+import SearchOverlay from './components/search-overlay.js'
 
 const baseHref = document.querySelector('base')?.getAttribute('href') || '/'
 const base = normalizeBase(baseHref)
@@ -60,7 +61,7 @@ const vuetify = new Vuetify({
 new Vue({
   el: '#app',
   vuetify,
-  components: { NavHeader, NavSidebar },
+  components: { NavHeader, NavSidebar, SearchOverlay },
   data: () => state,
   computed: {
     breadcrumbs () {
@@ -82,6 +83,7 @@ new Vue({
     <v-app>
       <nav-header :site="site" @toggle-drawer="toggleDrawer" @search="searchOpen = true" @action="() => {}" />
       <nav-sidebar v-model="drawer" :pages="manifest.pages" :active="route.path" @navigate="navigate" />
+      <search-overlay v-model="searchOpen" @navigate="navigate" />
       <v-main>
         <div class="wiki-main">
           <div class="wiki-breadcrumbs">
