@@ -3,6 +3,8 @@ import NavHeader from './components/nav-header.js'
 import NavSidebar from './components/nav-sidebar.js'
 import SearchOverlay from './components/search-overlay.js'
 import PageView from './components/page-view.js'
+import EditorView from './components/editor-view.js'
+import { clientFor, ensureToken, hasRepo } from './github-session.js'
 
 const baseHref = document.querySelector('base')?.getAttribute('href') || '/'
 const base = normalizeBase(baseHref)
@@ -62,15 +64,25 @@ const vuetify = new Vuetify({
 new Vue({
   el: '#app',
   vuetify,
-  components: { NavHeader, NavSidebar, SearchOverlay, PageView },
+  components: { NavHeader, NavSidebar, SearchOverlay, PageView, EditorView },
   data: () => state,
   methods: {
     navigate,
     toggleDrawer () { state.drawer = !state.drawer },
     createPage () { navigate('edit', 'new-page') },
-    confirmDelete (path) {
-      if (window.confirm('Delete this page? This cannot be undone.')) {
-        window.alert('Deleting requires a GitHub token (available from the editor).')
+    async confirmDelete (path) {
+      if (!window.confirm('Delete this page? This cannot be undone.')) return
+      if (!hasRepo(state.site)) { window.alert('This wiki is not connected to a GitHub repository.'); return }
+      if (!ensureToken()) { window.alert('A GitHub token is required to delete pages.'); return }
+      try {
+        const client = clientFor(state.site)
+        const file = await client.getFile(path)
+        if (!file) { window.alert('Page not found in the repository.'); return }
+        await client.deleteFile(path, `Delete page ${path}`, file.sha)
+        window.alert('Deleted. The site rebuilds in about a minute.')
+        navigate('page', 'home')
+      } catch (err) {
+        window.alert(err.message)
       }
     }
   },
@@ -83,6 +95,8 @@ new Vue({
       <v-main>
         <page-view v-if="route.type === 'page'" :page-path="route.path" :manifest="manifest"
           @navigate="navigate" @delete="confirmDelete" />
+        <editor-view v-else-if="route.type === 'edit'" :page-path="route.path" :site="site"
+          @navigate="navigate" />
         <div v-else class="shell-placeholder">This view is coming up.</div>
       </v-main>
       <v-footer app inset class="wiki-footer">Powered by Wiki.js</v-footer>
