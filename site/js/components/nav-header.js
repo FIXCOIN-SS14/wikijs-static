@@ -1,6 +1,12 @@
+import PageActions from './page-actions.js'
+
 export default {
   name: 'NavHeader',
-  props: { site: { type: Object, required: true } },
+  components: { PageActions },
+  props: {
+    site: { type: Object, required: true },
+    pagePath: { type: String, default: 'home' }
+  },
   template: `
     <v-app-bar app clipped-left color="black" dark flat height="64" class="wiki-header">
       <v-app-bar-nav-icon @click="$emit('toggle-drawer')" />
@@ -16,6 +22,7 @@ export default {
           @focus="$emit('search')"
         />
       </div>
+      <page-actions :page-path="pagePath" @navigate="(type, path) => $emit('navigate', type, path)" @delete="path => $emit('delete', path)" />
       <v-btn icon @click="$emit('action', 'new')"><v-icon>mdi-file-plus-outline</v-icon></v-btn>
       <v-btn icon><v-icon>mdi-account-circle</v-icon></v-btn>
     </v-app-bar>

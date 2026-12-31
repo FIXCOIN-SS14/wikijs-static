@@ -2,6 +2,7 @@ import { parseRoute, hrefFor, normalizeBase } from '../../lib/paths.js'
 import NavHeader from './components/nav-header.js'
 import NavSidebar from './components/nav-sidebar.js'
 import SearchOverlay from './components/search-overlay.js'
+import PageView from './components/page-view.js'
 
 const baseHref = document.querySelector('base')?.getAttribute('href') || '/'
 const base = normalizeBase(baseHref)
@@ -61,47 +62,28 @@ const vuetify = new Vuetify({
 new Vue({
   el: '#app',
   vuetify,
-  components: { NavHeader, NavSidebar, SearchOverlay },
+  components: { NavHeader, NavSidebar, SearchOverlay, PageView },
   data: () => state,
-  computed: {
-    breadcrumbs () {
-      const parts = state.route.path.split('/').filter(Boolean)
-      const crumbs = []
-      let acc = ''
-      for (const part of parts) {
-        acc = acc ? `${acc}/${part}` : part
-        crumbs.push({ label: part.replace(/-/g, ' '), path: acc })
-      }
-      return crumbs
-    }
-  },
   methods: {
     navigate,
-    toggleDrawer () { state.drawer = !state.drawer }
+    toggleDrawer () { state.drawer = !state.drawer },
+    createPage () { navigate('edit', 'new-page') },
+    confirmDelete (path) {
+      if (window.confirm('Delete this page? This cannot be undone.')) {
+        window.alert('Deleting requires a GitHub token (available from the editor).')
+      }
+    }
   },
   template: `
     <v-app>
-      <nav-header :site="site" @toggle-drawer="toggleDrawer" @search="searchOpen = true" @action="() => {}" />
+      <nav-header :site="site" :page-path="route.path" @toggle-drawer="toggleDrawer" @search="searchOpen = true"
+        @navigate="navigate" @delete="confirmDelete" @action="createPage" />
       <nav-sidebar v-model="drawer" :pages="manifest.pages" :active="route.path" @navigate="navigate" />
       <search-overlay v-model="searchOpen" @navigate="navigate" />
       <v-main>
-        <div class="wiki-main">
-          <div class="wiki-breadcrumbs">
-            <v-icon small class="mr-2">mdi-home</v-icon>
-            <template v-for="(crumb, i) in breadcrumbs">
-              <span :key="'c' + i" class="breadcrumb-part">{{ crumb.label }}</span>
-              <span v-if="i < breadcrumbs.length - 1" :key="'d' + i" class="mx-2">/</span>
-            </template>
-          </div>
-          <div class="wiki-title-band">
-            <h1 class="wiki-page-title">{{ route.path === 'home' ? site.name : route.path }}</h1>
-          </div>
-          <div class="wiki-content-row">
-            <div class="wiki-article">
-              <p class="shell-placeholder">Loading wiki…</p>
-            </div>
-          </div>
-        </div>
+        <page-view v-if="route.type === 'page'" :page-path="route.path" :manifest="manifest"
+          @navigate="navigate" @delete="confirmDelete" />
+        <div v-else class="shell-placeholder">This view is coming up.</div>
       </v-main>
       <v-footer app inset class="wiki-footer">Powered by Wiki.js</v-footer>
     </v-app>

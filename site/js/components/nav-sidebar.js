@@ -7,7 +7,14 @@ const SidebarNode = {
     active: { type: String, default: '' },
     depth: { type: Number, default: 0 }
   },
-  data: () => ({ open: false }),
+  data () {
+    return { open: this.active === this.node.path || String(this.active).startsWith(this.node.path + '/') }
+  },
+  watch: {
+    active (value) {
+      if (value === this.node.path || String(value).startsWith(this.node.path + '/')) this.open = true
+    }
+  },
   methods: {
     go (path) { this.$emit('navigate', 'page', path) }
   },
