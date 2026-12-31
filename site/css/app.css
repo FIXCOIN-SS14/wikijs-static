@@ -423,3 +423,48 @@ body {
   margin: 0 0 16px;
 }
 .source-actions { display: flex; justify-content: flex-end; }
+
+/* Sidebar top action row */
+.wiki-sidebar-top {
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--wiki-primary-dark);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+.wiki-sidebar-top .sidebar-top-btn {
+  color: #fff !important;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+/* Title band height like Wiki.js */
+.wiki-title-band {
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* TOC as a bordered card */
+.wiki-toc {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #fff;
+  padding: 14px 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.wiki-toc .toc-title {
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #757575;
+  margin: 0 0 10px 8px;
+}
+
+/* Mobile header */
+.wiki-search-mobile { display: none; }
+@media (max-width: 599px) {
+  .wiki-search-slot { display: none; }
+  .wiki-search-mobile { display: inline-flex; }
+}

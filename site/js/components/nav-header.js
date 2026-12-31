@@ -22,6 +22,7 @@ export default {
           @focus="$emit('search')"
         />
       </div>
+      <v-btn icon class="wiki-search-mobile" @click="$emit('search')"><v-icon>mdi-magnify</v-icon></v-btn>
       <page-actions :page-path="pagePath" @navigate="(type, path) => $emit('navigate', type, path)" @delete="path => $emit('delete', path)" />
       <v-btn icon @click="$emit('action', 'new')"><v-icon>mdi-file-plus-outline</v-icon></v-btn>
       <v-btn icon><v-icon>mdi-account-circle</v-icon></v-btn>

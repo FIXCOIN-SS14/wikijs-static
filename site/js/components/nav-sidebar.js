@@ -62,6 +62,7 @@ export default {
     pages: { type: Array, default: () => [] },
     active: { type: String, default: 'home' }
   },
+  data: () => ({ browse: true }),
   computed: {
     tree () { return buildTree(this.pages.filter(p => p.path !== 'home')) }
   },
@@ -72,12 +73,15 @@ export default {
       width="256" class="wiki-drawer"
       color="#1976D2" dark
     >
-      <v-list dense nav>
-        <v-list-item :class="{ 'v-list-item--active': active === 'home' }" @click="$emit('navigate', 'page', 'home')">
-          <v-list-item-icon class="mr-2"><v-icon small>mdi-home</v-icon></v-list-item-icon>
-          <v-list-item-content><v-list-item-title>Home</v-list-item-title></v-list-item-content>
-        </v-list-item>
-        <v-divider class="my-2" />
+      <div class="wiki-sidebar-top">
+        <v-btn text small class="sidebar-top-btn" @click="$emit('navigate', 'page', 'home')">
+          <v-icon left small>mdi-home</v-icon> Home
+        </v-btn>
+        <v-btn text small class="sidebar-top-btn" @click="browse = !browse">
+          <v-icon left small>mdi-file-tree</v-icon> Browse
+        </v-btn>
+      </div>
+      <v-list v-show="browse" dense nav>
         <v-subheader>Navigation</v-subheader>
         <sidebar-node
           v-for="node in tree"

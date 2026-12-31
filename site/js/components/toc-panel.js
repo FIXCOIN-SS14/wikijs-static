@@ -34,7 +34,7 @@ export default {
   },
   template: `
     <nav v-if="items.length" class="wiki-toc">
-      <div class="toc-title">Table of Contents</div>
+      <div class="toc-title">Page Contents</div>
       <ul>
         <li v-for="item in items" :key="item.id" :class="'depth-' + item.level">
           <a :href="'#' + item.id" :class="{ active: activeId === item.id }" @click="jump(item.id, $event)">{{ item.text }}</a>
