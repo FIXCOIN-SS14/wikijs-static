@@ -404,3 +404,22 @@ body {
   background: #fafafa;
 }
 .editor-status { font-size: 13px; color: #616161; }
+
+/* History and source */
+.wiki-history-body, .wiki-source-body { padding: 16px 24px; }
+.history-list { max-width: 960px; }
+.history-status { padding: 8px 0; }
+.history-source {
+  background: var(--wiki-code-bg);
+  color: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  overflow: auto;
+  max-height: 60vh;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin: 0 0 16px;
+}
+.source-actions { display: flex; justify-content: flex-end; }

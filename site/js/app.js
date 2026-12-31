@@ -4,6 +4,8 @@ import NavSidebar from './components/nav-sidebar.js'
 import SearchOverlay from './components/search-overlay.js'
 import PageView from './components/page-view.js'
 import EditorView from './components/editor-view.js'
+import HistoryView from './components/history-view.js'
+import SourceView from './components/source-view.js'
 import { clientFor, ensureToken, hasRepo } from './github-session.js'
 
 const baseHref = document.querySelector('base')?.getAttribute('href') || '/'
@@ -64,7 +66,7 @@ const vuetify = new Vuetify({
 new Vue({
   el: '#app',
   vuetify,
-  components: { NavHeader, NavSidebar, SearchOverlay, PageView, EditorView },
+  components: { NavHeader, NavSidebar, SearchOverlay, PageView, EditorView, HistoryView, SourceView },
   data: () => state,
   methods: {
     navigate,
@@ -97,6 +99,8 @@ new Vue({
           @navigate="navigate" @delete="confirmDelete" />
         <editor-view v-else-if="route.type === 'edit'" :page-path="route.path" :site="site"
           @navigate="navigate" />
+        <history-view v-else-if="route.type === 'history'" :page-path="route.path" :site="site" />
+        <source-view v-else-if="route.type === 'source'" :page-path="route.path" :site="site" />
         <div v-else class="shell-placeholder">This view is coming up.</div>
       </v-main>
       <v-footer app inset class="wiki-footer">Powered by Wiki.js</v-footer>
