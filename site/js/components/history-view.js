@@ -34,7 +34,7 @@ export default {
       } catch (err) {
         this.error = err.message
       } finally {
-        this.loading = false
+        if (this.pagePath === path) this.loading = false
       }
     },
     formatDate (date) {

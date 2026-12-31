@@ -1,10 +1,13 @@
 import { renderMarkdown } from '../../../lib/markdown.js'
 import { sanitizeHtml } from '../../../lib/sanitize.js'
 import { wrapSelection, prefixLines } from '../../../lib/editor-actions.js'
-import { pageDataUrl } from '../../../lib/paths.js'
+import { pageDataUrl, normalizeBase } from '../../../lib/paths.js'
+import { rewriteLinks } from '../../../lib/link-rewrite.js'
+import { createLoadGuard } from '../../../lib/load-guard.js'
+import { draftKey, shouldRestoreDraft } from '../../../lib/drafts.js'
 import { hasRepo, clientFor, ensureToken, getToken, setToken } from '../github-session.js'
 
-const draftKey = (path) => `wikijs-static:draft:${path}`
+const base = normalizeBase(document.querySelector('base')?.getAttribute('href') || '/')
 
 export default {
   name: 'EditorView',
@@ -22,13 +25,15 @@ export default {
     error: '',
     sha: null,
     draftRestored: false,
+    suppressDraft: false,
+    guard: null,
     helpOpen: false,
     tokenDialog: false,
     tokenInput: ''
   }),
   computed: {
     previewHtml () {
-      return sanitizeHtml(renderMarkdown(this.text).html)
+      return sanitizeHtml(rewriteLinks(renderMarkdown(this.text).html, { base, pagePath: this.pagePath }))
     },
     isNew () { return this.sha === null },
     headings () { return [1, 2, 3, 4, 5, 6].map(level => ({ level, label: `H${level}` })) }
@@ -56,14 +61,16 @@ export default {
           Enter: 'newlineAndIndentContinueMarkdownList'
         }
       })
-      this.cm.setValue(this.text)
+      this.setEditorValue(this.text)
       this.cm.on('change', () => {
         this.text = this.cm.getValue()
-        this.saveDraft()
+        if (!this.suppressDraft) this.saveDraft()
       })
       this.$nextTick(() => this.cm.refresh())
     },
     async load (path) {
+      if (!this.guard) this.guard = createLoadGuard()
+      const isCurrent = this.guard.begin()
       this.loading = true
       this.error = ''
       this.status = ''
@@ -83,24 +90,27 @@ export default {
           if (res.ok) remote = await res.text()
         }
       } catch (err) {
-        this.error = `Could not read the page from GitHub (${err.message}).`
+        if (isCurrent()) this.error = `Could not read the page from GitHub (${err.message}).`
       }
+      if (!isCurrent()) return
       let draft = ''
       try { draft = localStorage.getItem(draftKey(path)) || '' } catch { /* ignore */ }
-      this.text = draft && draft !== remote ? draft : remote
-      this.draftRestored = Boolean(draft && draft !== remote)
-      if (this.cm) {
-        this.cm.setValue(this.text)
-        this.$nextTick(() => this.cm.refresh())
-      }
+      this.text = shouldRestoreDraft(draft, remote) ? draft : remote
+      this.draftRestored = shouldRestoreDraft(draft, remote)
       this.loading = false
       await this.$nextTick()
       this.initCodeMirror()
       if (this.cm) {
-        this.cm.setValue(this.text)
+        this.setEditorValue(this.text)
         this.cm.refresh()
         this.cm.focus()
       }
+    },
+    setEditorValue (text) {
+      if (!this.cm) return
+      this.suppressDraft = true
+      this.cm.setValue(text)
+      this.suppressDraft = false
     },
     saveDraft () {
       try {
@@ -162,7 +172,7 @@ export default {
       try {
         const message = this.isNew ? `Create page ${this.pagePath}` : `Update page ${this.pagePath}`
         const result = await clientFor(this.site).commitFile(this.pagePath, this.text, message, this.sha || undefined)
-        this.sha = result.commitSha || this.sha
+        this.sha = result.sha || this.sha
         this.clearDraft()
         this.status = 'Saved to GitHub. The site rebuilds in about a minute.'
         setTimeout(() => this.$emit('navigate', 'page', this.pagePath), 1400)

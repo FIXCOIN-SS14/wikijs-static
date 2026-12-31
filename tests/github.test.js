@@ -41,7 +41,7 @@ describe('commitFile', () => {
     let request
     const fetchImpl = async (url, init) => {
       request = { url, init, body: JSON.parse(init.body) }
-      return response(200, { commit: { sha: 'c1' }, content: { html_url: 'https://github.com/me/wiki/blob/main/x.md' } })
+      return response(200, { commit: { sha: 'c1' }, content: { sha: 'file-sha', html_url: 'https://github.com/me/wiki/blob/main/x.md' } })
     }
     const result = await client(fetchImpl).commitFile('content/home.md', '# New', 'Update home', 'sha1')
     expect(request.init.method).toBe('PUT')
@@ -49,7 +49,7 @@ describe('commitFile', () => {
     expect(request.body.branch).toBe('main')
     expect(request.body.sha).toBe('sha1')
     expect(atob(request.body.content)).toBe('# New')
-    expect(result).toEqual({ commitSha: 'c1', htmlUrl: 'https://github.com/me/wiki/blob/main/x.md' })
+    expect(result).toEqual({ commitSha: 'c1', sha: 'file-sha', htmlUrl: 'https://github.com/me/wiki/blob/main/x.md' })
   })
 
   it('creates a file without sha', async () => {

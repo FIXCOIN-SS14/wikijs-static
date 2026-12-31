@@ -1,7 +1,11 @@
-import { pageDataUrl } from '../../../lib/paths.js'
+import { pageDataUrl, normalizeBase } from '../../../lib/paths.js'
 import { renderMarkdown } from '../../../lib/markdown.js'
 import { sanitizeHtml } from '../../../lib/sanitize.js'
+import { rewriteLinks } from '../../../lib/link-rewrite.js'
+import { createLoadGuard } from '../../../lib/load-guard.js'
 import TocPanel from './toc-panel.js'
+
+const base = normalizeBase(document.querySelector('base')?.getAttribute('href') || '/')
 
 export default {
   name: 'PageView',
@@ -16,7 +20,8 @@ export default {
     loading: false,
     notFound: false,
     error: '',
-    fab: false
+    fab: false,
+    guard: null
   }),
   computed: {
     meta () {
@@ -43,6 +48,8 @@ export default {
   },
   methods: {
     async load (path) {
+      if (!this.guard) this.guard = createLoadGuard()
+      const isCurrent = this.guard.begin()
       this.loading = true
       this.notFound = false
       this.error = ''
@@ -50,6 +57,7 @@ export default {
       this.headings = []
       try {
         const res = await fetch(pageDataUrl(path))
+        if (!isCurrent()) return
         if (res.status === 404) {
           this.notFound = true
           document.title = 'Page not found · Wiki'
@@ -57,14 +65,15 @@ export default {
         }
         if (!res.ok) throw new Error(String(res.status))
         const source = await res.text()
+        if (!isCurrent()) return
         const rendered = renderMarkdown(source)
-        this.html = sanitizeHtml(rendered.html)
+        this.html = sanitizeHtml(rewriteLinks(rendered.html, { base, pagePath: path }))
         this.headings = rendered.headings
         document.title = `${this.title} · Wiki`
       } catch (err) {
-        this.error = `Could not load this page (${err.message}).`
+        if (isCurrent()) this.error = `Could not load this page (${err.message}).`
       } finally {
-        this.loading = false
+        if (isCurrent()) this.loading = false
       }
     },
     go (path) { this.$emit('navigate', 'page', path) }
