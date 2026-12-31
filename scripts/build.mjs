@@ -33,7 +33,8 @@ for (const page of pages) {
 const repo = process.env.GITHUB_REPOSITORY || ''
 const [owner = '', name = ''] = repo.split('/')
 const branch = process.env.GITHUB_REF_NAME || 'main'
-const base = process.env.SITE_BASE || (name ? `/${name}/` : '/')
+const userPages = name && name.toLowerCase() === `${owner}.github.io`.toLowerCase()
+const base = process.env.SITE_BASE || (name && !userPages ? `/${name}/` : '/')
 
 await writeFile(
   path.join(dataDir, 'site.json'),
