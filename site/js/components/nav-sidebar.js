@@ -1,9 +1,62 @@
+import { buildTree } from '../../../lib/tree.js'
+
+const SidebarNode = {
+  name: 'SidebarNode',
+  props: {
+    node: { type: Object, required: true },
+    active: { type: String, default: '' },
+    depth: { type: Number, default: 0 }
+  },
+  data: () => ({ open: false }),
+  methods: {
+    go (path) { this.$emit('navigate', 'page', path) }
+  },
+  template: `
+    <div class="tree-node">
+      <v-list-item
+        v-if="node.type === 'page'"
+        :class="{ 'v-list-item--active': active === node.path }"
+        :style="{ paddingLeft: (16 + depth * 12) + 'px' }"
+        @click="go(node.path)"
+      >
+        <v-list-item-icon class="mr-2"><v-icon small>mdi-text-box-outline</v-icon></v-list-item-icon>
+        <v-list-item-content><v-list-item-title>{{ node.name }}</v-list-item-title></v-list-item-content>
+      </v-list-item>
+
+      <template v-else>
+        <v-list-item
+          :style="{ paddingLeft: (16 + depth * 12) + 'px' }"
+          @click="open = !open"
+        >
+          <v-list-item-icon class="mr-2"><v-icon small>{{ open ? 'mdi-folder-open' : 'mdi-folder' }}</v-icon></v-list-item-icon>
+          <v-list-item-content><v-list-item-title>{{ node.name }}</v-list-item-title></v-list-item-content>
+          <v-list-item-icon class="mr-0"><v-icon small>{{ open ? 'mdi-chevron-up' : 'mdi-chevron-down' }}</v-icon></v-list-item-icon>
+        </v-list-item>
+        <div v-show="open" class="tree-children">
+          <sidebar-node
+            v-for="child in node.children"
+            :key="child.path"
+            :node="child"
+            :active="active"
+            :depth="depth + 1"
+            @navigate="(type, path) => $emit('navigate', type, path)"
+          />
+        </div>
+      </template>
+    </div>
+  `
+}
+
 export default {
   name: 'NavSidebar',
+  components: { SidebarNode },
   props: {
     value: { type: Boolean, default: true },
     pages: { type: Array, default: () => [] },
     active: { type: String, default: 'home' }
+  },
+  computed: {
+    tree () { return buildTree(this.pages.filter(p => p.path !== 'home')) }
   },
   template: `
     <v-navigation-drawer
@@ -14,16 +67,20 @@ export default {
     >
       <v-list dense nav>
         <v-list-item :class="{ 'v-list-item--active': active === 'home' }" @click="$emit('navigate', 'page', 'home')">
-          <v-list-item-icon><v-icon>mdi-home</v-icon></v-list-item-icon>
+          <v-list-item-icon class="mr-2"><v-icon small>mdi-home</v-icon></v-list-item-icon>
           <v-list-item-content><v-list-item-title>Home</v-list-item-title></v-list-item-content>
         </v-list-item>
         <v-divider class="my-2" />
         <v-subheader>Navigation</v-subheader>
-        <v-list-item v-for="page in pages.filter(p => p.path !== 'home')" :key="page.path"
-          :class="{ 'v-list-item--active': active === page.path }"
-          @click="$emit('navigate', 'page', page.path)">
-          <v-list-item-icon><v-icon>mdi-text-box-outline</v-icon></v-list-item-icon>
-          <v-list-item-content><v-list-item-title>{{ page.title }}</v-list-item-title></v-list-item-content>
+        <sidebar-node
+          v-for="node in tree"
+          :key="node.path"
+          :node="node"
+          :active="active"
+          @navigate="(type, path) => $emit('navigate', type, path)"
+        />
+        <v-list-item v-if="tree.length === 0" disabled>
+          <v-list-item-content><v-list-item-title>No pages yet</v-list-item-title></v-list-item-content>
         </v-list-item>
       </v-list>
     </v-navigation-drawer>
