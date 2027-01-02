@@ -111,7 +111,9 @@ new Vue({
       loadJSON('data/site.json', state.site),
       loadJSON('data/manifest.json', { pages: [] })
     ])
-    state.site = { ...state.site, ...site, name: state.site.name }
+    state.site = { ...state.site, ...site, name: site.name || site.title || state.site.name }
     state.manifest = manifest
+    const title = document.querySelector('title')
+    if (title && state.site.name) title.textContent = state.site.name
   }
 })

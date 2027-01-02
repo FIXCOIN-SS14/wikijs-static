@@ -22,7 +22,8 @@ export function clientFor (site) {
     owner: site.owner,
     repo: site.repo,
     branch: site.branch,
-    token: getToken()
+    token: getToken(),
+    contentDir: site.content || 'content'
   })
 }
 

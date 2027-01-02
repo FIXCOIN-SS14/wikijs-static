@@ -1,0 +1,14 @@
+{
+  "name": "__NAME__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wikijs-static build",
+    "dev": "wikijs-static dev",
+    "import": "wikijs-static import",
+    "deploy": "wikijs-static deploy"
+  },
+  "devDependencies": {
+    "wikijs-static": "github:FIXCOIN-SS14/wikijs-static"
+  }
+}

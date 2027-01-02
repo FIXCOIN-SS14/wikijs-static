@@ -1,0 +1,7 @@
+{
+  "title": "Wiki.js Static",
+  "description": "Static Wiki.js-style engine for GitHub Pages",
+  "content": "content",
+  "out": "dist",
+  "branch": "main"
+}

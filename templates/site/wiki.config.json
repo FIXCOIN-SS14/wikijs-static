@@ -1,0 +1,9 @@
+{
+  "title": "__TITLE__",
+  "description": "",
+  "content": "content",
+  "out": "dist",
+  "branch": "main",
+  "editable": true,
+  "cname": ""
+}
